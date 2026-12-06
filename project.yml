@@ -1,0 +1,68 @@
+# Generate the Xcode project with `xcodegen` (the .xcodeproj is not committed).
+name: DSLRCam
+options:
+  deploymentTarget:
+    macOS: "14.0"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  DSLRCam:
+    type: application
+    platform: macOS
+    sources: [App]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: dev.wk.DSLRCam
+      CODE_SIGN_ENTITLEMENTS: App/DSLRCam.entitlements
+      ENABLE_HARDENED_RUNTIME: YES
+    info:
+      path: App/Info.plist
+      properties:
+        LSUIElement: true
+    dependencies:
+      - target: DSLRCamExtension
+        embed: true
+        copy:
+          destination: wrapper
+          subpath: Contents/Library/SystemExtensions
+  DSLRCamExtension:
+    type: system-extension
+    platform: macOS
+    sources:
+      - Extension
+      - Core/Sources/DSLRCore/TestPattern.swift
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: dev.wk.DSLRCam.Extension
+      PRODUCT_NAME: $(PRODUCT_BUNDLE_IDENTIFIER)  # macOS requires <bundle id>.systemextension
+      CODE_SIGN_ENTITLEMENTS: Extension/DSLRCamExtension.entitlements
+      ENABLE_HARDENED_RUNTIME: YES
+    info:
+      path: Extension/Info.plist
+      properties:
+        CMIOExtension:
+          CMIOExtensionMachServiceName: $(TeamIdentifierPrefix)$(PRODUCT_BUNDLE_IDENTIFIER)
+        NSSystemExtensionUsageDescription: Publishes the camera live view as a system camera.
+  DSLRCamTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - Tests/DSLRCamTests
+      - Core/Sources/DSLRCore/TestPattern.swift  # pure function, tested without OBS or the extension
+      - Core/Sources/DSLRCore/FrameValidator.swift
+      - Core/Sources/DSLRCore/FrameDecoder.swift
+      - Core/Sources/DSLRCore/CameraPipeline.swift
+      - Core/Sources/DSLRCore/Placeholder.swift
+      - Core/Sources/DSLRCore/Interfaces.swift
+      - Core/Sources/DSLRCore/ControlProtocol.swift
+      - Core/Sources/DSLRCore/ControlServer.swift
+    dependencies:
+      - target: DSLRCam
+schemes:
+  DSLRCam:
+    build:
+      targets:
+        DSLRCam: all
+    test:
+      targets: [DSLRCamTests]

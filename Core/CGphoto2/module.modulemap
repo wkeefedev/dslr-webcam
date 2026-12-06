@@ -1,0 +1,5 @@
+module CGphoto2 [system] {
+  header "../../vendor/arm64/include/gphoto2/gphoto2.h"
+  link "gphoto2"
+  export *
+}
